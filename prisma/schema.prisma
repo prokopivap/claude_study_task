@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  provider     String        // "google" | "github"
+  providerId   String
+  email        String?
+  name         String?
+  createdAt    DateTime      @default(now())
+
+  categories   Category[]
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@unique([provider, providerId])
+}
+
+model Category {
+  id           Int           @id @default(autoincrement())
+  name         String
+  createdAt    DateTime      @default(now())
+
+  userId       Int
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  transactions Transaction[]
+
+  @@unique([name, userId])
+}
+
+model Transaction {
+  id           Int       @id @default(autoincrement())
+  amount       Float
+  date         DateTime  @default(now())
+  description  String?
+  createdAt    DateTime  @default(now())
+
+  categoryId   Int
+  category     Category  @relation(fields: [categoryId], references: [id])
+
+  userId       Int
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Budget {
+  id        Int      @id @default(autoincrement())
+  month     String   // format: "YYYY-MM"
+  limit     Float
+  createdAt DateTime @default(now())
+
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([month, userId])
+}

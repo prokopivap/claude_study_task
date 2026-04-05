@@ -1,0 +1,6 @@
+node_modules/
+.env
+prisma/dev.db
+prisma/sessions.db
+prisma/*.db-journal
+dist/
